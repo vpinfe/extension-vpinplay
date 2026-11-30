@@ -42,13 +42,27 @@ FEATURES = {
 }
 
 
+def base_id(game: dict) -> str:
+    """The id the service files a game under: the scan's match, not the game's effective
+    `vps_id`, which is an alternate id where one is set. The alternate goes in `altvpsid`.
+    Where the scan matched nothing and a person picked the entry, that pick is the match.
+    Empty where the effective id is empty, which is a game declared to be in no catalog.
+    Reads either what core describes to a contributor (`discovered_vps_id`) or the
+    library's game (`discovered.vps_id`)."""
+    effective = str(game.get("vps_id") or "").strip()
+    if not effective:
+        return ""
+    found = game.get("discovered_vps_id") or (game.get("discovered") or {}).get("vps_id")
+    return str(found or "").strip() or effective
+
+
 def payload_for(game: dict, table: dict | None) -> dict | None:
     """One game in the shape the service accepts, or None where it has nothing to say.
 
     A game no catalog has matched is skipped: the service keys on the catalog id, so a
     game without one describes nothing it can file.
     """
-    vps_id = str(game.get("vps_id") or "").strip()
+    vps_id = base_id(game)
     if not vps_id:
         return None
 
@@ -85,7 +99,10 @@ def payload_for(game: dict, table: dict | None) -> dict | None:
         },
         "vpinfe": {
             "alttitle": _text(overrides.get("alt_title")),
-            "altvpsid": _text(overrides.get("alt_vps_id")),
+            # A blank here replaces what the service holds, so the release the table is
+            # tied to stands in where no alternate machine id is set.
+            "altvpsid": (_text(overrides.get("alt_vps_id"))
+                         or _text((table.get("source") or {}).get("vps_file_id"))),
         },
     }
 

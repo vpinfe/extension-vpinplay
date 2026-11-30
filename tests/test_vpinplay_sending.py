@@ -39,6 +39,7 @@ def _only(entry: dict) -> dict:
 
 def _game(game_id: str, **changes: object) -> dict:
     return {"id": game_id, "name": f"Game {game_id}", "vps_id": f"vps-{game_id}",
+            "discovered": {"vps_id": f"vps-{game_id}"},
             "rom": "ex", "private": False,
             "user": {"rating": 8, "last_played": AT, "play_count": 7,
                      "play_time_seconds": 600, "high_scores": None},
@@ -315,14 +316,31 @@ class WhatIsNeverSent(SendingCase):
 
         self.send.assert_not_called()
 
+    def test_a_game_with_an_alternate_id_is_sent_and_looked_up_under_its_match(self) -> None:
+        self.sharing(self.owner, "owner-id")
+        self.games[GAME] = _game(GAME, vps_id="alt", discovered={"vps_id": "base"})
+
+        self.play(self.owner)
+
+        self.assertEqual(self.only_table()["info"]["vpsId"], "base")
+        self.assertEqual(self.their_record.call_args.args[1:3], ("owner-id", "base"))
+
     def test_a_game_no_catalog_matched_is_not_sent_and_does_not_wait(self) -> None:
         self.sharing(self.owner, "owner-id")
-        self.games[GAME] = _game(GAME, vps_id="")
+        self.games[GAME] = _game(GAME, vps_id="", discovered={"vps_id": "base"})
 
         self.play(self.owner)
 
         self.send.assert_not_called()
         self.assertEqual(self.account(self.owner)["status"], "")
+
+    def test_a_game_the_scan_did_not_match_but_a_person_did_is_sent_under_that_pick(self) -> None:
+        self.sharing(self.owner, "owner-id")
+        self.games[GAME] = _game(GAME, vps_id="picked", discovered={"vps_id": ""})
+
+        self.play(self.owner)
+
+        self.assertEqual(self.only_table()["info"]["vpsId"], "picked")
 
     def test_a_rating_on_a_game_never_sent_waits_for_its_next_play(self) -> None:
         kept = self.sharing(self.kept().player_id, "jordan")

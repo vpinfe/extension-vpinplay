@@ -117,10 +117,19 @@ class ContributionTests(unittest.TestCase):
     def test_a_matched_game_links_to_its_page(self) -> None:
         self.assertEqual([("VPinPlay", "https://www.vpinplay.com/tables?vpsid=vps-1")],
                          [(one["name"], one["url"]) for one in
-                          catalogs.links("game", {"game_id": "abc", "vps_id": "vps-1"})])
+                          catalogs.links("game", {"game_id": "abc", "vps_id": "vps-1",
+                                                  "discovered_vps_id": "vps-1"})])
+
+    def test_a_game_with_an_alternate_id_links_to_the_page_it_is_filed_under(self) -> None:
+        """The service files the game under the scan's match, so that is its page."""
+        self.assertEqual(["https://www.vpinplay.com/tables?vpsid=vps-1"],
+                         [one["url"] for one in
+                          catalogs.links("game", {"game_id": "abc", "vps_id": "vps-other",
+                                                  "discovered_vps_id": "vps-1"})])
 
     def test_an_unmatched_game_has_no_page(self) -> None:
-        self.assertEqual([], catalogs.links("game", {"game_id": "abc", "vps_id": ""}))
+        self.assertEqual([], catalogs.links("game", {"game_id": "abc", "vps_id": "",
+                                                     "discovered_vps_id": "vps-1"}))
 
 
 

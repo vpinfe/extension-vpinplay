@@ -30,7 +30,7 @@ AT_ONCE = 8
 TIMEOUT_SECONDS = 15
 
 COLUMNS = [
-    {"field": "vps_id", "kind": "game", "name_from": "name"},
+    {"field": "vps_id", "kind": "game", "name_from": "name", "keys": "vps_base"},
     {"field": "manufacturer"},
     {"field": "year", "kind": "number"},
     {"field": "rating", "kind": "number"},

@@ -201,7 +201,7 @@ class Sender:
         except Exception:
             self._ctx.logger.info("Not sending %s: it is no longer here", game_id)
             return None
-        vps_id = str(game.get("vps_id") or "").strip()
+        vps_id = sync.base_id(game)
         if game.get("private") or not vps_id:
             return None
         tables = self._ctx.games.game_tables(game_id)["tables"]
