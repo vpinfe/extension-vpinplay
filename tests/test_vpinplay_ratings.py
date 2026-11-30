@@ -21,7 +21,7 @@ from common.extensions import catalogs, contributions, host, store
 from common.games import community_lists
 from tests.support import served
 
-GAME = {"game_id": "abc", "vps_id": "vps-1"}
+GAME = {"game_id": "abc", "vps_id": "vps-1", "discovered_vps_id": "vps-1"}
 
 
 def _row(vps_id: str = "vps-1", average: float | None = 13 / 3, ratings: int = 3,
@@ -78,6 +78,22 @@ class ListRatingTests(unittest.TestCase):
 
         self.assertAlmostEqual(found["cumulativeRating"], 13 / 3)
         self.assertEqual(found["ratingCount"], 3)
+
+    def test_a_game_with_an_alternate_id_is_rated_under_its_match(self) -> None:
+        """The list is keyed by the id the game is filed under, not the alternate one."""
+        api = self._load()
+        self._read(api, [_row()])
+
+        found = contributions.refresh({**GAME, "vps_id": "vps-other"}).get("vpinplay")
+
+        assert found is not None
+        self.assertEqual(found["ratingCount"], 3)
+
+    def test_a_game_declared_to_be_in_no_catalog_has_no_rating(self) -> None:
+        api = self._load()
+        self._read(api, [_row()])
+
+        self.assertIsNone(contributions.refresh({**GAME, "vps_id": ""}).get("vpinplay"))
 
     def test_the_shape_themes_read_is_unchanged(self) -> None:
         api = self._load()

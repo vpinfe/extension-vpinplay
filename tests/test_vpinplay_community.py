@@ -137,7 +137,7 @@ class TheDeclaration(unittest.TestCase):
         record = registry.load(host.BUNDLED_DIR / "vpinplay")
 
         (said,) = record.lists()
-        self.assertEqual(("tables", "VPinPlay", "vps_entry", "Top Rated"),
+        self.assertEqual(("tables", "VPinPlay", "vps_entry_base", "Top Rated"),
                          (said["key"], said["title"], said["relation"]["keys"],
                           said["views"][0]["name"]))
 

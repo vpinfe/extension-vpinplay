@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode
 
-from . import accounts, client, community, sending
+from . import accounts, client, community, sending, sync
 
 RATING_KEY = "vpinplay"
 LIST_KEY = "tables"
@@ -44,7 +44,7 @@ def register(ctx: Any) -> None:
 
     def rating_for(game: Any) -> Any:
         """VPinPlay's answer for the game's catalog id, or None."""
-        return ratings.answer(str(game.get("vps_id") or "").strip())
+        return ratings.answer(sync.base_id(game))
 
     def read(rows: list) -> None:
         ratings.load(rows, datetime.now(UTC).isoformat(timespec="seconds")
@@ -54,7 +54,7 @@ def register(ctx: Any) -> None:
     ctx.entries.contribute(RATING_KEY, rating_for)
 
     def page_for(game: Any) -> str:
-        vps_id = str(game.get("vps_id") or "").strip()
+        vps_id = sync.base_id(game)
         return f"{SITE}/tables?{urlencode({'vpsid': vps_id})}" if vps_id else ""
 
     ctx.catalogs.contribute("vpinplay", "VPinPlay", "game", page_for)

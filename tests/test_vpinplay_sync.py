@@ -24,7 +24,9 @@ import vpinfe_ext_vpinplay  # noqa: E402
 from vpinfe_ext_vpinplay import sync  # noqa: E402
 
 GAME: dict[str, Any] = {
-    "vps_id": "abcd1234",
+    # Core publishes the alternate id as the effective one, and the match as `discovered`.
+    "vps_id": "other",
+    "discovered": {"vps_id": "abcd1234"},
     "rom": "afm_113b",
     "manufacturer": "Bally",
     "year": "1995",
@@ -54,7 +56,47 @@ class PayloadTests(unittest.TestCase):
     def test_a_game_no_catalog_matched_is_skipped(self) -> None:
         """The service files by catalog id, so a game without one describes nothing it
         can put anywhere."""
-        self.assertIsNone(sync.payload_for({**GAME, "vps_id": ""}, TABLE))
+        self.assertIsNone(sync.payload_for({**GAME, "vps_id": "", "discovered": {"vps_id": ""}},
+                                           TABLE))
+
+    def test_a_game_a_person_matched_that_the_scan_did_not_is_filed_under_the_pick(self) -> None:
+        """The Manager stores a pick as an alternate id and leaves the scan's match empty."""
+        picked = {**GAME, "vps_id": "picked", "discovered": {"vps_id": ""},
+                  "overrides": {"alt_vps_id": "picked"}}
+
+        found = sync.payload_for(picked, TABLE)
+
+        assert found is not None
+        self.assertEqual(found["info"]["vpsId"], "picked")
+
+    def test_a_game_declared_to_be_in_no_catalog_is_skipped(self) -> None:
+        """Core publishes an empty effective id for it while `discovered` still holds the
+        scan's guess, which the person has said is wrong."""
+        declared = {**GAME, "vps_id": "", "overrides": {"alt_vps_id": None}}
+
+        self.assertEqual(sync.base_id(declared), "")
+        self.assertIsNone(sync.payload_for(declared, TABLE))
+
+    def test_a_game_is_filed_under_its_match_not_its_alternate_id(self) -> None:
+        """A game carrying an alternate id, or a release id in its place before the
+        library's upgrade, would otherwise be filed as a table the service never heard of."""
+        found = sync.payload_for(GAME, TABLE)
+
+        self.assertEqual(found["info"]["vpsId"], "abcd1234")
+        self.assertEqual(found["vpinfe"]["altvpsid"], "other")
+
+    def test_a_table_tied_to_a_release_sends_it_where_no_alternate_id_is_set(self) -> None:
+        """Blank would replace the release the service already holds for the file."""
+        bare = {**GAME, "overrides": {"alt_title": "", "alt_vps_id": ""}}
+        tied = {**TABLE, "source": {"vps_file_id": "release-1"}}
+
+        self.assertEqual(sync.payload_for(bare, tied)["vpinfe"]["altvpsid"], "release-1")
+        self.assertEqual(sync.payload_for(bare, TABLE)["vpinfe"]["altvpsid"], "")
+
+    def test_an_alternate_machine_id_outranks_the_release(self) -> None:
+        tied = {**TABLE, "source": {"vps_file_id": "release-1"}}
+
+        self.assertEqual(sync.payload_for(GAME, tied)["vpinfe"]["altvpsid"], "other")
 
     def test_run_time_is_sent_in_their_units(self) -> None:
         """We keep seconds; they take minutes."""
@@ -242,6 +284,16 @@ class PlayerPayloadTests(unittest.TestCase):
                           found["user"]["lastRun"]), (1, 30, 1790625600))
         self.assertEqual(found["user"]["rating"], 0)
         self.assertEqual(found["vpinfe"], {"alttitle": "", "altvpsid": ""})
+
+    def test_a_release_the_table_is_tied_to_fills_in_where_they_hold_none(self) -> None:
+        tied = {**TABLE, "source": {"vps_file_id": "release-1"}}
+
+        found = sync.payload_for_player(GAME, tied, MINE, {}, READING, "ABC")
+        kept = sync.payload_for_player(GAME, tied, MINE, {"altvpsid": "theirs-id"},
+                                       READING, "ABC")
+
+        self.assertEqual(found["vpinfe"]["altvpsid"], "release-1")
+        self.assertEqual(kept["vpinfe"]["altvpsid"], "theirs-id")
 
     def test_only_this_players_own_entries_go(self) -> None:
         """The reading holds OWN, ABC and XYZ; sent for OWN, only OWN's entry goes -
