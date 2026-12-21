@@ -49,7 +49,7 @@ Open an [issue](https://github.com/vpinfe/extension-vpinplay/issues) here, or as
 
 ## For developers
 
-To write your own extension, see the [extension docs](https://github.com/vpinfe/vpinfe/blob/vpinfe-3.0/docs/extensions/README.md).
+To write your own extension, see the [extension docs](https://github.com/vpinfe/vpinfe/blob/master/docs/extensions/README.md).
 
 The tests need a VPinFE checkout, because they drive the real thing.  Clone or link this repository into the checkout's `extensions/vpinplay` folder, then from the checkout's root:
 
@@ -57,4 +57,4 @@ The tests need a VPinFE checkout, because they drive the real thing.  Clone or l
 python -m tests tests/invariants extensions/vpinplay/tests
 ```
 
-See [Testing your extension](https://github.com/vpinfe/vpinfe/blob/vpinfe-3.0/docs/extensions/testing.md) for the rest.  `tests/` and `.github/` are left out when VPinFE installs the extension.
+See [Testing your extension](https://github.com/vpinfe/vpinfe/blob/master/docs/extensions/testing.md) for the rest.  `tests/` and `.github/` are left out when VPinFE installs the extension.
