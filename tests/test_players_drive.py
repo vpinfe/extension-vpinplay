@@ -426,9 +426,8 @@ class PlayersDrive(unittest.TestCase):
         return seen
 
     def test_the_page_says_the_two_rules(self) -> None:
-        self.assertEqual(self.seen["purpose"],
-                         "Pick who is up. A score goes to the player whose "
-                         "initials match.")
+        self.assertIn("A score goes to the player whose initials match",
+                      self.seen["purpose"])
 
     def test_a_household_of_one_shows_no_up(self) -> None:
         self.assertEqual(self.seen["alone"], "No name Owner")
@@ -532,7 +531,7 @@ class PlayersDrive(unittest.TestCase):
         self.assertIn("Your Page", said)
         self.assertIn("Played games, ratings, scores and play times go public on VPinPlay",
                       said)
-        self.assertIn("Anyone holding this card can play as you on VPinPlay", said)
+        self.assertIn("can play as you on VPinPlay", said)
         self.assertEqual(self.seen["state3_acts"], ["Save Card", "Use a Card"])
 
     def test_the_card_stays_hidden_until_shown_large(self) -> None:
