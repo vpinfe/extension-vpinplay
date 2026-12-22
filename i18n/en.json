@@ -1,7 +1,7 @@
 {
-  "description": "Community ratings and top lists, and your plays shared with VPinPlay",
+  "description": "Shares plays, ratings and top lists",
   "settings.endpoint.label": "Server",
-  "settings.endpoint.help": "Where scores and ratings are read from and sent. Blank uses {default}, VPinPlay's own server.",
+  "settings.endpoint.help": "Where scores and ratings go and come from; blank uses {default}",
   "account.consent.identity": "the ID and the player's initials",
   "account.consent.plays": "the games they play from now on, when and how long",
   "account.consent.ratings": "their ratings and high scores",

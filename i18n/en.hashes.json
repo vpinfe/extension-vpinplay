@@ -10,7 +10,7 @@
   "account.status.age_minutes": "998626eea28e",
   "account.status.age_now": "dcbddfde8b6a",
   "account.status.waiting": "7bcc81a38b99",
-  "description": "7b69d3a57cf0",
+  "description": "dfc711f62e45",
   "error.already_claimed": "f5349766ccb6",
   "error.bad_address": "d27829314ecf",
   "error.card.initials_length": "524b86264906",
@@ -61,6 +61,6 @@
   "list.tables.view.plays.name": "143164782d42",
   "list.tables.view.rating.help": "61d1d42066b3",
   "list.tables.view.rating.name": "a4c3ed23a7f8",
-  "settings.endpoint.help": "3f54f45549ab",
+  "settings.endpoint.help": "3b25c1a5cd85",
   "settings.endpoint.label": "f7c523f9bbdf"
 }
