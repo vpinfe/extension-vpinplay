@@ -55,7 +55,7 @@ MENU = (f"[...document.querySelectorAll('{ITEM}')].map(e => {{"
 ENABLED = ("(() => { const label = [...document.querySelectorAll("
            "'.manager-fact-label')].find(el => el.innerText.trim() === 'Enabled');"
            " return label ? label.nextElementSibling : null; })()")
-COMMUNITY_ROW = "a.manager-nav-row[href*=\"community:\"]"
+COMMUNITY_ROW = "a.manager-nav-row[href*=\"community:vpinplay:\"]"
 SHARE = ("(() => { const label = [...document.querySelectorAll("
          "'.manager-section-work .manager-fact-label')]"
          ".find(el => el.innerText.trim() === 'Share');"
